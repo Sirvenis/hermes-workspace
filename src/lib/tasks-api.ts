@@ -45,18 +45,18 @@ async function resolveBackend(): Promise<BackendResolution> {
   if (_resolving) return _resolving
 
   _resolving = (async () => {
-    const [hermesCount, claudeCount] = await Promise.all([
-      probeBackend(HERMES_BASE),
-      probeBackend(CLAUDE_BASE),
-    ])
+    const claudeCount = await probeBackend(CLAUDE_BASE)
 
-    // Prefer hermes if it has data; fall back to claude if only claude has data;
-    // default to hermes when both are empty (it is the canonical store agents write to).
-    const useHermes = hermesCount >= claudeCount
+    // Local Andrew/WSL workaround: this repo snapshot does not ship a real
+    // /api/hermes-tasks route, so the dev server returns index.html for it.
+    // Probing/selecting that route leaves the Tasks screen stuck loading.
+    // Use the implemented claude-tasks backend until upstream adds a real
+    // Hermes task route or a native Hermes Kanban adapter.
+    void claudeCount
     _resolved = {
-      base: useHermes ? HERMES_BASE : CLAUDE_BASE,
-      assigneesBase: useHermes ? '/api/hermes-tasks-assignees' : '/api/claude-tasks-assignees',
-      backend: useHermes ? 'hermes' : 'claude',
+      base: CLAUDE_BASE,
+      assigneesBase: '/api/claude-tasks-assignees',
+      backend: 'claude',
     }
     return _resolved
   })()

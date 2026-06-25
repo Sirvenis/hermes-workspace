@@ -400,12 +400,14 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
                 <MobilePageHeader title="Terminal" />
               )}
               <div className="flex-1 min-h-0 overflow-hidden">
-                <Suspense fallback={null}>
-                  <TerminalWorkspace
-                    mode="fullscreen"
-                    panelVisible={isOnTerminalRoute}
-                  />
-                </Suspense>
+                {isOnTerminalRoute && (
+                  <Suspense fallback={null}>
+                    <TerminalWorkspace
+                      mode="fullscreen"
+                      panelVisible={isOnTerminalRoute}
+                    />
+                  </Suspense>
+                )}
               </div>
               {/* Mobile input bar — only mount on the terminal route.
                   It uses fixed bottom positioning, so if it stays mounted while
